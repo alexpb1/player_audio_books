@@ -1,0 +1,653 @@
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Player Audio Books Alex</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', sans-serif; 
+      max-width: 1100px; 
+      margin: 20px auto; 
+      padding: 0 20px; 
+      background-color: #f4f6f9;
+      color: #333;
+    }
+    audio { 
+      width: 100%; 
+      margin: 15px 0 25px 0; 
+      position: sticky; 
+      top: 10px; 
+      z-index: 10;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    /* Transforma a lista em uma grade de retângulos */
+    ul { 
+      list-style: none; 
+      padding: 0; 
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    li { 
+      display: flex; 
+    }
+    /* Estilo de cartão retangular para cada livro */
+    button { 
+      width: 100%; 
+      min-height: 110px;
+      text-align: left; 
+      padding: 16px; 
+      cursor: pointer; 
+      border: 1px solid #dce1e8; 
+      border-left: 5px solid #1a73e8;
+      border-radius: 8px; 
+      background: #ffffff; 
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    button:hover { 
+      background: #eef4ff; 
+      border-color: #1a73e8; 
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(26, 115, 232, 0.15);
+    }
+    button:focus {
+      background: #e0ecff;
+      border-left-color: #0d47a1;
+      outline: none;
+    }
+    .erro { 
+      color: #b00020; 
+      background: #fdecea; 
+      padding: 12px; 
+      border-radius: 6px; 
+      grid-column: 1 / -1;
+    }
+
+    /* Barra de busca e contador */
+.barra-busca {
+  margin: 15px 0 24px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#campo-busca {
+  flex: 1;
+  padding: 13px 16px 13px 44px; /* Espaço extra à esquerda para a lupa */
+  font-size: 15px;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  /* Ícone de lupa embutido em SVG (não precisa baixar imagem) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+  background-size: 20px 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+#campo-busca::placeholder {
+  color: #94a3b8;
+}
+
+/* Destaque azul na borda e na lupa quando você clica para digitar */
+#campo-busca:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.12);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' fill='none' viewBox='0 0 24 24' stroke='%231a73e8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z'/%3E%3C/svg%3E");
+}
+
+/* Contador em formato de etiqueta (badge) */
+#contador-livros {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  background-color: #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* Painel da Playlist */
+.painel-playlist {
+  background: #ffffff;
+  border: 1px solid #dce1e8;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.playlist-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.playlist-topo h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1e293b;
+}
+
+#btn-limpar-playlist {
+  width: auto;
+  max-width: 10%;
+  min-width: fit-content; /* Garante que o texto "Limpar lista" não seja cortado em telas menores */
+  min-height: auto;
+  padding: 6px 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+}
+
+#btn-limpar-playlist:hover {
+  background: #fecaca;
+  transform: none;
+  box-shadow: none;
+}
+
+
+#lista-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.playlist-vazia {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.item-playlist {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.item-playlist.ativo {
+  background: #eef4ff;
+  border-color: #1a73e8;
+}
+
+/* Botão do título do livro: ocupa todo o espaço restante (mínimo de 90%) */
+.btn-tocar-fila {
+  flex: 1 1 90%;
+  width: auto;
+  min-width: 0; /* Permite que textos muito longos quebrem linha sem empurrar o "X" */
+  min-height: auto;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-tocar-fila:hover {
+  background: rgba(26, 115, 232, 0.06);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botão "✕": limitado a no máximo 10% da largura */
+.btn-remover-fila {
+  flex: 0 0 auto;
+  width: 10%;
+  max-width: 10%;
+  min-width: 36px; /* Mantém uma área clicável confortável */
+  min-height: auto;
+  background: transparent;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  color: #94a3b8;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-remover-fila:hover {
+  background: #fee2e2;
+  color: #dc2626;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Ajuste nos retângulos dos livros para comportar o botão "+ Fila" */
+/* Cartão do livro com referência de posicionamento */
+.card-livro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #dce1e8;
+  border-left: 5px solid #1a73e8;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-livro:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(26, 115, 232, 0.15);
+  border-color: #1a73e8;
+}
+
+/* Botão principal do livro (com espaço extra à direita para não sobrepor o +) */
+.btn-principal {
+  flex: 1;
+  width: 100%;
+  min-height: 110px;
+  text-align: left;
+  padding: 16px 44px 16px 16px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-principal:hover {
+  background: #f8fafc;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botão "+" fixado no canto superior direito */
+.btn-add-fila {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  min-height: auto;
+  padding: 0;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  color: #1a73e8;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-add-fila:hover {
+  background: #1a73e8;
+  color: #ffffff;
+  border-color: #1a73e8;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Destaque visual para livros já iniciados */
+.card-livro.livro-iniciado {
+  border-left-color: #16a34a;
+}
+
+.etiqueta-tempo {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #15803d;
+  background-color: #dcfce7;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+  </style>
+</head>
+<body>
+  <h2>Audiobooks</h2>
+  <div id="tocando-agora" style="font-weight: bold; color: #1a73e8;">Selecione um livro abaixo:</div>
+  <audio id="player" controls></audio>
+
+   <div class="barra-busca">
+    <input type="text" id="campo-busca" placeholder="Buscar livro ou autor..." autocomplete="off">
+    <span id="contador-livros"></span>
+  </div>
+
+  <div class="painel-playlist">
+  <div class="playlist-topo">
+    <h3>Minha Lista de Reprodução</h3>
+    <button type="button" id="btn-limpar-playlist" onclick="limparPlaylist()">Limpar lista</button>
+  </div>
+  <ul id="lista-playlist"></ul>
+</div>
+
+
+  <ul id="lista-audios">Carregando lista...</ul>
+
+  <script>
+  
+
+const API_KEY = 'AIzaSyAdqT2VbS0HmS04Oa2cKpdKVHGOL_FTZRo';
+const FOLDER_ID = '1-6gsrxIJVE9k4eEBVSWEnloFKZQ56_ap';
+const ENDPOINT = 'https://www.googleapis.com/drive/v3/files';
+
+const STORAGE_KEY_PLAYLIST = 'alex_audiobooks_playlist';
+const STORAGE_KEY_PROGRESSO = 'alex_audiobooks_progresso';
+
+let todosOsLivros = [];
+let playlist = JSON.parse(localStorage.getItem(STORAGE_KEY_PLAYLIST)) || [];
+let progressoSalvo = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESSO)) || {};
+let indiceAtualPlaylist = -1;
+let livroAtualId = null;
+let ultimoSegundoSalvo = 0;
+let retomandoTempo = false;
+
+const playerEl = document.getElementById('player');
+
+function normalizarTexto(texto) {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function formatarTempo(segundos) {
+  if (!segundos || segundos < 5) return '';
+  const hrs = Math.floor(segundos / 3600);
+  const mins = Math.floor((segundos % 3600) / 60);
+  const secs = Math.floor(segundos % 60);
+
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function salvarPlaylist() {
+  localStorage.setItem(STORAGE_KEY_PLAYLIST, JSON.stringify(playlist));
+  renderizarPlaylist();
+}
+
+function adicionarNaPlaylist(livro) {
+  if (!playlist.some(item => item.id === livro.id)) {
+    playlist.push({ id: livro.id, name: livro.name });
+    salvarPlaylist();
+  }
+}
+
+function removerDaPlaylist(index) {
+  playlist.splice(index, 1);
+  if (indiceAtualPlaylist >= playlist.length) {
+    indiceAtualPlaylist = -1;
+  }
+  salvarPlaylist();
+}
+
+function limparPlaylist() {
+  playlist = [];
+  indiceAtualPlaylist = -1;
+  salvarPlaylist();
+}
+
+function tocarLivro(livro, indexNaPlaylist = -1) {
+  const status = document.getElementById('tocando-agora');
+
+  // 1. Salva o progresso do livro que estava tocando antes de trocar para o novo
+  if (livroAtualId && !playerEl.paused && playerEl.currentTime > 5) {
+    progressoSalvo[livroAtualId] = Math.floor(playerEl.currentTime);
+    localStorage.setItem(STORAGE_KEY_PROGRESSO, JSON.stringify(progressoSalvo));
+  }
+
+  livroAtualId = livro.id;
+  indiceAtualPlaylist = indexNaPlaylist;
+  ultimoSegundoSalvo = 0;
+
+  // 2. Lê o tempo salvo no navegador para o livro clicado
+  progressoSalvo = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESSO)) || {};
+  const tempoAnterior = Number(progressoSalvo[livro.id]) || 0;
+  const avisoRetomada = tempoAnterior > 5 ? ` (retomando de ${formatarTempo(tempoAnterior)})` : '';
+
+  status.textContent = `Tocando: ${livro.name}${avisoRetomada}`;
+  retomandoTempo = tempoAnterior > 5;
+
+  // 3. Limpa eventos anteriores para não acumular disparos
+  playerEl.onloadedmetadata = null;
+  playerEl.onplaying = null;
+
+  playerEl.src = `${ENDPOINT}/${livro.id}?alt=media&key=${API_KEY}`;
+
+  // 4. Inicia a reprodução para abrir a conexão de streaming com o Google Drive
+  playerEl.play().then(() => {
+    if (tempoAnterior > 5) {
+      // Aplica o salto assim que o stream inicia
+      playerEl.currentTime = tempoAnterior;
+    }
+    setTimeout(() => {
+      retomandoTempo = false;
+    }, 1500);
+  }).catch(() => {
+    // Fallback caso o navegador exija clique manual no botão Play
+    playerEl.onloadedmetadata = () => {
+      if (tempoAnterior > 5) {
+        playerEl.currentTime = tempoAnterior;
+      }
+      retomandoTempo = false;
+    };
+    status.textContent = `Pronto para tocar (clique no Play): ${livro.name}${avisoRetomada}`;
+  });
+
+  renderizarPlaylist();
+  renderizarLivros(filtrarLivrosAtuais());
+}
+
+
+// 4. Salva o progresso automaticamente a cada 5 segundos
+playerEl.addEventListener('timeupdate', () => {
+  if (!livroAtualId || playerEl.paused || retomandoTempo) return;
+
+  const segundoAtual = Math.floor(playerEl.currentTime);
+  if (segundoAtual > 5 && Math.abs(segundoAtual - ultimoSegundoSalvo) >= 5) {
+    ultimoSegundoSalvo = segundoAtual;
+    progressoSalvo[livroAtualId] = segundoAtual;
+    localStorage.setItem(STORAGE_KEY_PROGRESSO, JSON.stringify(progressoSalvo));
+  }
+});
+
+// 5. Salva imediatamente ao pausar e atualiza a etiqueta nos cartões
+playerEl.addEventListener('pause', () => {
+  if (!livroAtualId) return;
+  const segundoAtual = Math.floor(playerEl.currentTime);
+  if (segundoAtual > 5) {
+    progressoSalvo[livroAtualId] = segundoAtual;
+    localStorage.setItem(STORAGE_KEY_PROGRESSO, JSON.stringify(progressoSalvo));
+    renderizarLivros(filtrarLivrosAtuais());
+    renderizarPlaylist();
+  }
+});
+
+// 6. Zera o progresso ao concluir e avança para o próximo da playlist
+playerEl.addEventListener('ended', () => {
+  if (livroAtualId) {
+    delete progressoSalvo[livroAtualId];
+    localStorage.setItem(STORAGE_KEY_PROGRESSO, JSON.stringify(progressoSalvo));
+    renderizarLivros(filtrarLivrosAtuais());
+  }
+
+  if (indiceAtualPlaylist !== -1 && indiceAtualPlaylist + 1 < playlist.length) {
+    const proximoIndice = indiceAtualPlaylist + 1;
+    tocarLivro(playlist[proximoIndice], proximoIndice);
+  }
+});
+
+function renderizarPlaylist() {
+  const ulPlaylist = document.getElementById('lista-playlist');
+  ulPlaylist.innerHTML = '';
+
+  if (playlist.length === 0) {
+    ulPlaylist.innerHTML = '<li class="playlist-vazia">Nenhum livro na fila. Clique em "+ Fila" nos cartões abaixo.</li>';
+    return;
+  }
+
+  playlist.forEach((livro, index) => {
+    const li = document.createElement('li');
+    li.className = index === indiceAtualPlaylist ? 'item-playlist ativo' : 'item-playlist';
+
+    const tempo = progressoSalvo[livro.id];
+    const textoTempo = tempo > 5 ? ` [${formatarTempo(tempo)}]` : '';
+
+    const btnTocar = document.createElement('button');
+    btnTocar.type = 'button';
+    btnTocar.className = 'btn-tocar-fila';
+    btnTocar.textContent = `${index + 1}. ${livro.name}${textoTempo}`;
+    btnTocar.onclick = () => tocarLivro(livro, index);
+
+    const btnRemover = document.createElement('button');
+    btnRemover.type = 'button';
+    btnRemover.className = 'btn-remover-fila';
+    btnRemover.textContent = '✕';
+    btnRemover.title = 'Remover da lista';
+    btnRemover.onclick = () => removerDaPlaylist(index);
+
+    li.appendChild(btnTocar);
+    li.appendChild(btnRemover);
+    ulPlaylist.appendChild(li);
+  });
+}
+
+function renderizarLivros(arquivos) {
+  const lista = document.getElementById('lista-audios');
+  const contador = document.getElementById('contador-livros');
+
+  lista.innerHTML = '';
+  contador.textContent = `${arquivos.length} livro(s)`;
+
+  if (arquivos.length === 0) {
+    lista.innerHTML = '<li style="grid-column: 1 / -1; color: #64748b;">Nenhum livro encontrado com esse termo.</li>';
+    return;
+  }
+
+  arquivos.forEach(arquivo => {
+    const li = document.createElement('li');
+    li.className = 'card-livro';
+
+    const tempoSalvo = progressoSalvo[arquivo.id];
+    const jaIniciado = tempoSalvo && tempoSalvo > 5;
+
+    if (jaIniciado) {
+      li.classList.add('livro-iniciado');
+    }
+
+    const btnTocar = document.createElement('button');
+    btnTocar.type = 'button';
+    btnTocar.className = 'btn-principal';
+    btnTocar.innerHTML = jaIniciado
+      ? `<span>${arquivo.name}<br><small class="etiqueta-tempo">▶ Continuar de ${formatarTempo(tempoSalvo)}</small></span>`
+      : `<span>${arquivo.name}</span>`;
+    btnTocar.onclick = () => tocarLivro(arquivo, -1);
+
+    const btnAdd = document.createElement('button');
+    btnAdd.type = 'button';
+    btnAdd.className = 'btn-add-fila';
+    btnAdd.textContent = ' + ';
+    btnAdd.title = 'Adicionar à lista de reprodução';
+    btnAdd.onclick = () => adicionarNaPlaylist(arquivo);
+
+    li.appendChild(btnTocar);
+    li.appendChild(btnAdd);
+    lista.appendChild(li);
+  });
+}
+
+function filtrarLivrosAtuais() {
+  const campo = document.getElementById('campo-busca');
+  const termo = normalizarTexto(campo ? campo.value : '');
+  return todosOsLivros.filter(livro =>
+    normalizarTexto(livro.name).includes(termo)
+  );
+}
+
+async function carregarAudiobooks() {
+  const lista = document.getElementById('lista-audios');
+
+  try {
+    const query = encodeURIComponent(`'${FOLDER_ID}' in parents and trashed = false`);
+    const url = `${ENDPOINT}?q=${query}&fields=files(id,name,mimeType)&orderBy=name&pageSize=1000&key=${API_KEY}`;
+
+    const resposta = await fetch(url);
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      const msg = dados.error ? dados.error.message : 'Erro desconhecido na API';
+      lista.innerHTML = `<div class="erro"><strong>Erro da API (${resposta.status}):</strong> ${msg}</div>`;
+      return;
+    }
+
+    if (!dados.files || dados.files.length === 0) {
+      lista.innerHTML = 'Nenhum arquivo encontrado nesta pasta.';
+      return;
+    }
+
+    todosOsLivros = dados.files;
+    renderizarLivros(todosOsLivros);
+
+  } catch (erro) {
+    lista.innerHTML = `<div class="erro"><strong>Falha de conexão:</strong> ${erro.message}</div>`;
+  }
+}
+
+document.getElementById('campo-busca').addEventListener('input', () => {
+  renderizarLivros(filtrarLivrosAtuais());
+});
+
+renderizarPlaylist();
+carregarAudiobooks();
+
+  
+  </script>
+
+</body>
+</html>
+  
+  
+  
