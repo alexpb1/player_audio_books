@@ -345,6 +345,31 @@
   padding: 3px 8px;
   border-radius: 6px;
 }
+    * {
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 0 12px;
+    margin: 12px auto;
+  }
+
+  /* Evita o zoom automático do Safari ao tocar no campo de pesquisa */
+  #campo-busca {
+    font-size: 16px;
+  }
+
+  /* Deixa 1 retângulo por linha no celular para facilitar o toque */
+  ul {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-principal {
+    min-height: 80px;
+  }
+}
+
 
   </style>
 </head>
